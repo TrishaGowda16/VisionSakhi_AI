@@ -1,0 +1,73 @@
+QUERY 1: needs_referral(patient)
+
+FORWARD CHAINING
+----------------------------------------
+Facts given: grade(patient, 3), edema(patient, 0)
+Rules that fired:
+  1. R1 {?p/patient, ?g/3} => has_dr(patient)
+  2. R6 {?p/patient, ?g/3} => needs_referral(patient)
+  3. R8 {?p/patient, ?g/3} => sight_threatening(patient)
+  4. R14 {?p/patient, ?e/0} => recheck(patient, less than 3 months)
+  5. R19 {?f/microaneurysm} => sign_of_dr(microaneurysm)
+  6. R19 {?f/haemorrhage} => sign_of_dr(haemorrhage)
+  7. R19 {?f/hard_exudate} => sign_of_dr(hard_exudate)
+  8. R19 {?f/soft_exudate} => sign_of_dr(soft_exudate)
+  9. R20 {?f/microaneurysm, ?m/MA_UNet_best.keras} => can_show(microaneurysm)
+  10. R20 {?f/haemorrhage, ?m/HE_UNet_best.keras} => can_show(haemorrhage)
+  11. R20 {?f/hard_exudate, ?m/EX_UNet_best.keras} => can_show(hard_exudate)
+  12. R20 {?f/soft_exudate, ?m/SE_UNet_v2_best.keras} => can_show(soft_exudate)
+Conclusion: needs_referral(patient) was derived: YES.
+
+BACKWARD CHAINING
+----------------------------------------
+Goal: needs_referral(patient)
+- needs_referral(patient)  by R6  {?p/patient, ?g/3}
+   - has_dr(patient)  by R1  {?p/patient, ?g/3}
+      - grade(patient, 3)  by fact
+      - ge(3, 1)  by test
+   - grade(patient, 3)  by fact
+   - ge(3, 2)  by test
+PROVED: YES
+
+RESOLUTION PROOF
+----------------------------------------
+Clauses (CNF):
+  C1  NOT grade(?p, ?g) OR NOT ge(?g, 1) OR has_dr(?p)   [R1]
+  C2  NOT edema(?p, ?e) OR NOT ge(?e, 1) OR edema_risk(?p)   [R2]
+  C3  NOT has_dr(?p) OR NOT grade(?p, ?g) OR NOT ge(?g, 2) OR needs_referral(?p)   [R6]
+  C4  NOT edema_risk(?p) OR needs_referral(?p)   [R7]
+  C5  grade(patient, 3)   [fact]
+  C6  edema(patient, 0)   [fact]
+  C7  NOT needs_referral(patient)   [opposite of the query]
+Resolution steps:
+  Step 1
+     NOT needs_referral(patient)
+     with  NOT has_dr(?p_1) OR NOT grade(?p_1, ?g_1) OR NOT ge(?g_1, 2) OR needs_referral(?p_1)   [R6]
+     substitution {?p_1/patient}
+     gives NOT has_dr(patient) OR NOT grade(patient, ?g_1) OR NOT ge(?g_1, 2)
+  Step 2
+     NOT has_dr(patient) OR NOT grade(patient, ?g_1) OR NOT ge(?g_1, 2)
+     with  NOT grade(?p_2, ?g_2) OR NOT ge(?g_2, 1) OR has_dr(?p_2)   [R1]
+     substitution {?p_2/patient}
+     gives NOT grade(patient, ?g_2) OR NOT ge(?g_2, 1) OR NOT grade(patient, ?g_1) OR NOT ge(?g_1, 2)
+  Step 3
+     NOT grade(patient, ?g_2) OR NOT ge(?g_2, 1) OR NOT grade(patient, ?g_1) OR NOT ge(?g_1, 2)
+     with  grade(patient, 3)   [fact]
+     substitution {?g_2/3}
+     gives NOT ge(3, 1) OR NOT grade(patient, ?g_1) OR NOT ge(?g_1, 2)
+  Step 4
+     NOT ge(3, 1) OR NOT grade(patient, ?g_1) OR NOT ge(?g_1, 2)
+     with  ge(3, 1)   [true comparison]
+     substitution {}
+     gives NOT grade(patient, ?g_1) OR NOT ge(?g_1, 2)
+  Step 5
+     NOT grade(patient, ?g_1) OR NOT ge(?g_1, 2)
+     with  grade(patient, 3)   [fact]
+     substitution {?g_1/3}
+     gives NOT ge(3, 2)
+  Step 6
+     NOT ge(3, 2)
+     with  ge(3, 2)   [true comparison]
+     substitution {}
+     gives EMPTY CLAUSE
+The empty clause was reached, so needs_referral(patient) is PROVED.

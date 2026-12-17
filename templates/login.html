@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | VisionSakhi AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #071827;
+            color: #f5f7fa;
+            font-family: Arial, sans-serif;
+        }
+        .auth-card {
+            width: 90%;
+            max-width: 430px;
+            padding: 38px;
+            border-radius: 18px;
+            background: #10283b;
+            border: 1px solid #24475c;
+            box-shadow: 0 15px 45px rgba(0,0,0,.25);
+        }
+        .brand {
+            color: #43d6bd;
+            font-size: 25px;
+            font-weight: bold;
+            text-align: center;
+        }
+        .subtitle {
+            color: #a9bdca;
+            text-align: center;
+            margin: 10px 0 28px;
+        }
+        label {
+            display: block;
+            margin: 17px 0 8px;
+        }
+        input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px;
+            border-radius: 8px;
+            border: 1px solid #345469;
+            background: #091d2c;
+            color: white;
+            outline: none;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 25px;
+            border: none;
+            border-radius: 8px;
+            background: #20bfa8;
+            color: #06221f;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 22px;
+            color: #a9bdca;
+        }
+        a { color: #43d6bd; text-decoration: none; }
+        .message {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 7px;
+            background: #24475c;
+        }
+    </style>
+</head>
+<body>
+
+<div class="auth-card">
+    <div class="brand">VisionSakhi AI</div>
+    <p class="subtitle">Intelligent Retinal Screening Platform</p>
+
+    <h2>Welcome Back</h2>
+    <p>Sign in to access your screening dashboard.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('login') }}">
+        <label>Email Address</label>
+        <input type="email" name="email" placeholder="Enter your email" required>
+
+        <label>Password</label>
+        <input type="password" name="password" placeholder="Enter your password" required>
+
+        <button type="submit">Sign In</button>
+    </form>
+
+    <div class="footer">
+        Don't have an account?
+        <a href="{{ url_for('register') }}">Create Account</a>
+    </div>
+</div>
+
+</body>
+</html>

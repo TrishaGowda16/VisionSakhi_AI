@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VisionSakhi AI Chatbot</title>
+<style>
+  :root { --bg: #f7fafa; --card: #fff; --text: #14272d; --soft: #5a7077; --line: #d9e4e6; --side: #0b3540;
+          --sideText: #d8e8eb; --main: #0c6577; --mine: #dceff2; --accent: #e8743b; --code: #f0f5f6; color-scheme: light; }
+  [data-theme=dark] { --bg: #0e1a1e; --card: #15262b; --text: #e3eef0; --soft: #98afb5; --line: #26393f; --side: #081317;
+          --sideText: #c5d8dc; --main: #3aa7bb; --mine: #1c414a; --accent: #f08a55; --code: #0f1f24; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; height: 100dvh; display: flex; background: var(--bg); color: var(--text);
+         font: 16px/1.6 "Segoe UI", system-ui, Arial, sans-serif; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  /* left side: chat history */
+  aside { width: 270px; flex: none; display: flex; flex-direction: column; background: var(--side); color: var(--sideText); }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 18px 16px 14px; font-size: 18px; font-weight: 600; color: #fff; }
+  .eye { flex: none; display: block; }
+  #new { margin: 0 12px 10px; padding: 10px 14px; text-align: left; border-radius: 10px; background: var(--accent); color: #2a1005; font-weight: 600; }
+  #new:hover { filter: brightness(1.08); }
+  #list { flex: 1; overflow-y: auto; padding: 4px 8px; }
+  .day { padding: 12px 10px 4px; font-size: 13px; opacity: .75; }
+  .chat { display: flex; align-items: center; border-radius: 8px; }
+  .chat:hover, .chat.on { background: rgba(255,255,255,.1); }
+  .open { flex: 1; min-width: 0; padding: 8px 10px; text-align: left; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .del { padding: 4px 11px; font-size: 18px; opacity: .55; }
+  .del:hover { opacity: 1; }
+  .note { padding: 12px 18px 16px; font-size: 13px; line-height: 1.45; opacity: .8; }
+
+  /* right side: conversation */
+  main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; gap: 10px; padding: 10px 18px; border-bottom: 1px solid var(--line); }
+  h1 { flex: 1; min-width: 0; margin: 0; font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tool { padding: 5px 12px; font-size: 14px; border: 1px solid var(--line); border-radius: 8px; white-space: nowrap; }
+  .tool:hover { border-color: var(--main); }
+  #menu { display: none; }
+  #log { flex: 1; overflow-y: auto; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 24px 20px; }
+  #welcome { padding-top: 9vh; }
+  #welcome h2 { margin: 16px 0 4px; font-size: 30px; line-height: 1.2; text-wrap: balance; }
+  #welcome p { margin: 0 0 24px; color: var(--soft); }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cards button { padding: 13px 16px; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  .cards button:hover { border-color: var(--main); }
+  .me { width: fit-content; max-width: 80%; margin: 0 0 20px auto; padding: 9px 16px; border-radius: 16px 16px 4px 16px;
+        background: var(--mine); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .bot { display: flex; gap: 12px; margin-bottom: 24px; }
+  .body { flex: 1; min-width: 0; padding-top: 2px; }
+  .say { overflow-wrap: anywhere; }
+  .err .say { color: #c0392b; }
+  .say p { margin: 0 0 10px; }
+  .say p:last-child, .say ul:last-child { margin-bottom: 0; }
+  .say h3 { margin: 14px 0 4px; font-size: 15px; font-weight: 600; color: var(--main); }
+  .say ul { margin: 0 0 10px; padding-left: 20px; }
+  .say li { margin-bottom: 4px; }
+  .say li::marker { color: var(--accent); }
+  .say .fine { font-size: 14px; color: var(--soft); }
+  .next { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 2px; }
+  .next button { padding: 6px 14px; font-size: 14.5px; text-align: left; border: 1px solid var(--main); border-radius: 18px; color: var(--main); }
+  .next button:hover { background: var(--mine); }
+  .intent { margin-top: 4px; font-size: 13px; color: var(--soft); }
+  details { margin-top: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+  summary { padding: 7px 14px; font-size: 14px; color: var(--main); cursor: pointer; }
+  pre { margin: 0; padding: 12px 14px; font: 13.5px/1.55 Consolas, monospace; background: var(--code); border-radius: 0 0 10px 10px;
+        white-space: pre-wrap; overflow-wrap: anywhere; }
+  .proof { margin-top: 2px; border-radius: 10px; }
+  form { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 20px; }
+  .box { display: flex; align-items: flex-end; gap: 8px; padding: 8px 8px 8px 16px; background: var(--card); border: 1px solid var(--line);
+         border-radius: 18px; box-shadow: 0 4px 18px rgba(10,50,60,.08); }
+  .box:focus-within { border-color: var(--main); }
+  textarea:focus-visible { outline: 0; }
+  textarea { flex: 1; min-width: 0; max-height: 140px; padding: 6px 0; font: inherit; color: inherit; background: none; border: 0; outline: 0; resize: none; }
+  #send { flex: none; padding: 7px 18px; border-radius: 12px; background: var(--main); color: #fff; font-weight: 600; }
+  [data-theme=dark] #send { color: #06181c; }
+  #send:disabled { opacity: .45; cursor: default; }
+  .small { margin: 8px 0 12px; text-align: center; font-size: 13px; color: var(--soft); }
+  #shade { display: none; }
+  @media (max-width: 760px) {
+    aside { position: fixed; inset: 0 auto 0 0; z-index: 2; transform: translateX(-100%); visibility: hidden; transition: transform .2s; }
+    .side aside { transform: none; visibility: visible; }
+    .side #shade { display: block; position: fixed; inset: 0; z-index: 1; background: rgba(0,0,0,.45); }
+    #menu { display: block; }
+    .cards { grid-template-columns: 1fr; }
+    #welcome { padding-top: 24px; }
+    #welcome h2 { font-size: 25px; }
+  }
+  @media (prefers-reduced-motion: reduce) { aside { transition: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="eye" viewBox="0 0 40 40">
+    <circle cx="20" cy="20" r="19" fill="#e8743b"/><circle cx="27" cy="18" r="5" fill="#ffd9a8"/>
+    <g fill="none" stroke="#8f2f12" stroke-width="1.8" stroke-linecap="round">
+      <path d="M27 18C24 10 16 8 9 11M27 18C23 26 17 31 9 29M27 18C29 11 31 9 33 8M27 18C29 25 31 28 32 30M17 10C15 13 13 14 11 15M18 28C16 25 14 24 11 23"/></g>
+  </symbol>
+</svg>
+
+<aside id="side">
+  <div class="brand"><svg class="eye" width="32" height="32" aria-hidden="true"><use href="#eye"/></svg>VisionSakhi AI</div>
+  <button id="new">+ New chat</button>
+  <nav id="list" aria-label="Chat history"></nav>
+  <div class="note">Chats are saved only in this browser. Research prototype, not a diagnosis.</div>
+</aside>
+<div id="shade"></div>
+
+<main>
+  <header>
+    <button class="tool" id="menu" aria-controls="side" aria-expanded="false">Chats</button>
+    <h1 id="title">New chat</h1>
+    <button class="tool" id="clear">Clear chat</button>
+    <button class="tool" id="theme">Dark</button>
+  </header>
+  <div id="log">
+    <div class="wrap" id="welcome">
+      <svg width="60" height="60" aria-hidden="true"><use href="#eye"/></svg>
+      <h2>What would you like to know about your eyes?</h2>
+      <p>I answer from facts and rules, and I can show the proof.</p>
+      <div class="cards">
+        <button>What is diabetic retinopathy?</button>
+        <button>Do I need to see an eye doctor?</button>
+        <button>What are the stages of DR?</button>
+        <button>Why does the system need five segmentation models?</button>
+      </div>
+    </div>
+    <div class="wrap" id="msgs" aria-live="polite"></div>
+  </div>
+  <form>
+    <div class="box">
+      <textarea id="box" rows="1" maxlength="300" aria-label="Your question" placeholder="Ask about DR, grades, lesions or the models" autofocus></textarea>
+      <button id="send">Send</button>
+    </div>
+    <div class="small">Please confirm any result with an ophthalmologist.</div>
+  </form>
+</main>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const fromPhase1 = {{ info|tojson }};
+
+  // ---------- saved chats: [{id, title, time, info, msgs: [{who, text, intent, why}]}] ----------
+  let chats = [], now = null, busy = false;
+  try { chats = JSON.parse(localStorage.getItem('visionsakhi_chats')) || []; } catch (e) { }
+  function save() {
+    chats = chats.slice(0, 50);             // keep the newest 50
+    try { localStorage.setItem('visionsakhi_chats', JSON.stringify(chats)); } catch (e) { }
+  }
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  }
+
+  function dayName(t) {
+    const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5);
+    return days < 1 ? 'Today' : days === 1 ? 'Yesterday' : 'Earlier';
+  }
+
+  function showList() {
+    $('list').replaceChildren();
+    let last = '';
+    if (!chats.length) $('list').append(el('div', 'day', 'Your chats will appear here.'));
+    for (const c of chats) {
+      if (dayName(c.time) !== last) { last = dayName(c.time); $('list').append(el('div', 'day', last)); }
+      const row = el('div', 'chat' + (c === now ? ' on' : ''));
+      const open = el('button', 'open', c.title), del = el('button', 'del', '×');
+      if (c === now) open.setAttribute('aria-current', 'true');
+      open.title = c.title;
+      open.onclick = () => openChat(c);
+      del.setAttribute('aria-label', 'Delete chat: ' + c.title);
+      del.onclick = () => {
+        if (busy || !confirm('Delete this chat?')) return;
+        chats = chats.filter(x => x !== c);
+        save();
+        c === now ? newChat() : showList();
+      };
+      row.append(open, del);
+      $('list').append(row);
+    }
+  }
+
+  // "Title:" followed by "- " lines becomes a heading with a list
+  function rich(text) {
+    const box = el('div', 'say'), rows = text.split('\n');
+    let list = null;
+    rows.forEach((t, i) => {
+      if (t.startsWith('- ')) {
+        if (!list) { list = el('ul'); box.append(list); }
+        return list.append(el('li', '', t.slice(2)));
+      }
+      list = null;
+      if (!t.trim()) return;
+      const head = t.endsWith(':') && (rows[i + 1] || '').startsWith('- ');
+      box.append(head ? el('h3', '', t.slice(0, -1)) : el('p', t.startsWith('(Educational') ? 'fine' : '', t));
+    });
+    return box;
+  }
+
+  function showMsg(m) {
+    if (m.who === 'me') {
+      document.querySelectorAll('.next').forEach(n => n.remove());
+      $('msgs').append(el('div', 'me', m.text));
+    }
+    else {
+      const row = el('div', 'bot' + (m.who === 'err' ? ' err' : '')), body = el('div', 'body');
+      row.innerHTML = '<svg class="eye" width="30" height="30" aria-hidden="true"><use href="#eye"/></svg>';
+      body.append(m.text.startsWith('Question:') ? el('pre', 'proof', m.text) : rich(m.text));
+      if (m.next && m.next.length) {
+        document.querySelectorAll('.next').forEach(n => n.remove());      // only under the newest answer
+        const n = el('div', 'next');
+        m.next.forEach(q => { const b = el('button', '', q); b.onclick = () => send(q); n.append(b); });
+        body.append(n);
+      }
+      if (m.intent) body.append(el('div', 'intent', 'Intent: ' + m.intent.replace(/_/g, ' ')));
+      if (m.why) {
+        const d = el('details');
+        d.append(el('summary', '', 'Show reasoning'), el('pre', '', m.why));
+        body.append(d);
+      }
+      row.append(body);
+      $('msgs').append(row);
+    }
+    $('log').scrollTop = $('log').scrollHeight;
+    return $('msgs').lastChild;
+  }
+
+  function showChat() {
+    $('msgs').replaceChildren();
+    $('welcome').hidden = !!(now && now.msgs.length);
+    $('clear').hidden = !(now && now.msgs.length);
+    $('title').textContent = now ? now.title : 'New chat';
+    if (now) now.msgs.forEach(showMsg);
+    showList();
+    side(false);
+  }
+  function openChat(c) { if (!busy) { now = c; showChat(); $('box').focus(); } }
+  function newChat() { if (!busy) { now = null; showChat(); $('box').focus(); } }
+
+  // ---------- sending a message ----------
+  async function send(text) {
+    text = text.trim();
+    if (!text || busy) return;
+    busy = true;
+    $('send').disabled = true;
+    if (!now) now = { id: newId(), title: text.slice(0, 60), info: {}, msgs: [] };
+    if (!now.msgs.some(m => m.who === 'me')) now.title = text.slice(0, 60);
+    const history = now.msgs.filter(m => m.who === 'me').map(m => m.text);
+    now.time = Date.now();
+    chats = [now, ...chats.filter(c => c !== now)];
+    $('welcome').hidden = true;
+    $('clear').hidden = false;
+    $('title').textContent = now.title;
+    showMsg({ who: 'me', text });
+    const wait = showMsg({ who: 'bot', text: 'Thinking...' });
+    try {
+      const r = await fetch('/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text, chat: now.id, history, info: now.info }) });
+      if (!r.ok) throw new Error(r.status);
+      const d = await r.json(), m = { who: 'bot', text: d.reply, intent: d.intent, why: d.why, next: d.next };
+      now.msgs.push({ who: 'me', text }, m);
+      wait.remove();
+      showMsg(m);
+    } catch (e) {
+      wait.remove();
+      showMsg({ who: 'err', text: 'No answer from the server. Check that python app.py is still running, then send it again.' });
+      $('box').value = text;
+      if (!now.msgs.length) { chats = chats.filter(c => c !== now); now = null; }
+    }
+    save();
+    showList();
+    busy = false;
+    $('send').disabled = false;
+    $('box').focus();
+  }
+
+  function grow() { $('box').style.height = 'auto'; $('box').style.height = $('box').scrollHeight + 'px'; }
+  $('box').oninput = grow;
+  $('box').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); document.querySelector('form').requestSubmit(); } };
+  document.querySelector('form').onsubmit = e => {
+    e.preventDefault();
+    if (busy) return;
+    const t = $('box').value;
+    $('box').value = '';
+    grow();
+    send(t);
+  };
+  document.querySelectorAll('.cards button').forEach(b => b.onclick = () => send(b.textContent));
+
+  // ---------- buttons ----------
+  $('new').onclick = newChat;
+  $('clear').onclick = () => {              // remove this chat and start again with an empty memory
+    if (busy || !now) return;
+    chats = chats.filter(c => c !== now);
+    save();
+    newChat();
+  };
+  function side(open) { document.body.classList.toggle('side', open); $('menu').setAttribute('aria-expanded', open); }
+  $('menu').onclick = () => side(true);
+  $('shade').onclick = () => side(false);
+  document.onkeydown = e => { if (e.key === 'Escape') side(false); };
+  function theme(t) {
+    document.documentElement.dataset.theme = t;
+    $('theme').textContent = t === 'dark' ? 'Light' : 'Dark';
+    try { localStorage.setItem('visionsakhi_theme', t); } catch (e) { }
+  }
+  $('theme').onclick = () => theme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  let saved = 'light';
+  try { saved = localStorage.getItem('visionsakhi_theme') || 'light'; } catch (e) { }
+  theme(saved);
+
+  // ---------- start ----------
+  if (Object.keys(fromPhase1).length) {     // opened from a Phase 1 result
+    const list = Object.entries(fromPhase1).map(([k, v]) => k + ' = ' + v).join(', ');
+    now = { id: newId(), title: 'Screening result', time: Date.now(), info: fromPhase1, msgs: [{ who: 'bot',
+      text: 'Details received from the screening result: ' + list + '. You can now ask, for example, "Do I need to see an eye doctor?"' }] };
+    history.replaceState(null, '', '/');    // a refresh must not create the chat again
+    chats.unshift(now);
+    save();
+  }
+  showChat();
+</script>
+</body>
+</html>

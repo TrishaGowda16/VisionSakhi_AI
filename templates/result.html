@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#07111f">
+
+    <title>Screening Results | VisionSakhi AI</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        :root {
+            --bg: #07111f;
+            --panel: #101d31;
+            --panel2: #13243a;
+            --cyan: #35e0f2;
+            --purple: #a78bfa;
+            --muted: #9aabc1;
+            --white: #f4f7ff;
+            --border: rgba(151,180,220,.13);
+        }
+
+        body {
+            margin: 0;
+            background:
+                radial-gradient(ellipse at 10% 0%, rgba(0,207,232,.10), transparent 35%),
+                radial-gradient(ellipse at 90% 15%, rgba(139,92,246,.12), transparent 35%),
+                var(--bg);
+            color: var(--white);
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        a { text-decoration: none; color: inherit; }
+
+        .navbar {
+            height: 76px;
+            padding: 0 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            background: rgba(7,17,31,.88);
+            backdrop-filter: blur(15px);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .brand {
+            font: 800 23px 'Manrope', sans-serif;
+            letter-spacing: -.8px;
+        }
+
+        .brand span { color: var(--cyan); }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .nav-links a:hover { color: var(--cyan); }
+
+        .container {
+            width: 88%;
+            max-width: 1250px;
+            margin: 0 auto;
+        }
+
+        .hero {
+            padding: 55px 0 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .eyebrow {
+            color: var(--cyan);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        h1, h2, h3, p { margin-top: 0; }
+
+        .hero h1 {
+            font: 800 clamp(29px,4vw,45px) 'Manrope',sans-serif;
+            margin: 12px 0;
+        }
+
+        .gradient-text {
+            background: linear-gradient(90deg,var(--cyan),var(--purple));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero p {
+            color: var(--muted);
+            margin-bottom: 0;
+        }
+
+        .status-pill {
+            padding: 12px 18px;
+            border: 1px solid rgba(53,224,242,.25);
+            border-radius: 30px;
+            background: rgba(53,224,242,.08);
+            color: var(--cyan);
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            padding: 12px 19px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 13px;
+            transition: .25s;
+            border: 1px solid var(--border);
+        }
+
+        .btn-primary {
+            background: linear-gradient(110deg,#13bfd8,#6475ed);
+            color: #061321;
+            border: none;
+        }
+
+        .btn-secondary {
+            background: var(--panel);
+            color: var(--white);
+        }
+
+        .btn:hover { transform: translateY(-3px); }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 38px 0 18px;
+        }
+
+        .section-heading h2 {
+            font: 700 21px 'Manrope',sans-serif;
+            margin: 0;
+        }
+
+        .section-heading span {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .card {
+            background: linear-gradient(145deg,rgba(19,36,58,.96),rgba(12,26,44,.98));
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            padding: 24px;
+            box-shadow: 0 15px 40px rgba(0,0,0,.16);
+            min-width: 0;
+        }
+
+        .card-label {
+            color: var(--muted);
+            font-size: 12px;
+            letter-spacing: .5px;
+            margin-bottom: 13px;
+        }
+
+        .patient-grid {
+            display: grid;
+            grid-template-columns: repeat(4,minmax(0,1fr));
+            gap: 14px;
+        }
+
+        .patient-item {
+            background: rgba(4,14,28,.5);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 17px;
+            min-width: 0;
+        }
+
+        .patient-item span {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            margin-bottom: 9px;
+        }
+
+        .patient-item strong {
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .prediction-grid {
+            display: grid;
+            grid-template-columns: repeat(2,minmax(0,1fr));
+            gap: 18px;
+        }
+
+        .prediction-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .prediction-card:after {
+            content: "";
+            position: absolute;
+            width: 140px;
+            height: 140px;
+            right: -55px;
+            top: -65px;
+            border-radius: 50%;
+            background: rgba(53,224,242,.07);
+            filter: blur(5px);
+        }
+
+        .prediction-card.purple:after {
+            background: rgba(167,139,250,.12);
+        }
+
+        .prediction-icon {
+            font-size: 26px;
+            margin-bottom: 15px;
+        }
+
+        .prediction-title {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 9px;
+        }
+
+        .prediction-value {
+            font: 800 24px 'Manrope',sans-serif;
+            line-height: 1.35;
+            overflow-wrap: anywhere;
+        }
+
+        .prediction-card.purple .prediction-value {
+            color: var(--purple);
+        }
+
+        .prediction-card:not(.purple) .prediction-value {
+            color: var(--cyan);
+        }
+
+        .prediction-score {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 12px;
+        }
+
+        .score-track {
+            height: 7px;
+            background: #26364b;
+            border-radius: 10px;
+            margin-top: 13px;
+            overflow: hidden;
+        }
+
+        .score-track span {
+            display: block;
+            height: 100%;
+            background: linear-gradient(90deg,var(--cyan),var(--purple));
+            border-radius: 10px;
+        }
+
+        .visual-grid {
+            display: grid;
+            grid-template-columns: repeat(3,minmax(0,1fr));
+            gap: 18px;
+        }
+
+        .visual-card h3 {
+            font-size: 15px;
+            margin-bottom: 7px;
+        }
+
+        .visual-card p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .image-frame {
+            background: #050c17;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            min-height: 190px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .image-frame img {
+            display: block;
+            width: 100%;
+            max-height: 290px;
+            object-fit: contain;
+        }
+
+        .image-placeholder {
+            color: var(--muted);
+            font-size: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .explanation-grid {
+            display: grid;
+            grid-template-columns: repeat(2,minmax(0,1fr));
+            gap: 15px;
+        }
+
+        .explanation-item {
+            background: rgba(4,14,28,.45);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 19px;
+        }
+
+        .explanation-item h3 {
+            color: var(--cyan);
+            font-size: 14px;
+            margin-bottom: 9px;
+        }
+
+        .explanation-item p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .disclaimer {
+            margin: 35px 0;
+            border: 1px solid rgba(250,204,100,.2);
+            background: rgba(250,204,100,.05);
+            color: #d8c69c;
+            padding: 18px;
+            border-radius: 12px;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .chat-card { margin: 35px 0; }
+
+        .chat-card p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        #chatMessages {
+            height: 240px;
+            overflow-y: auto;
+            background: rgba(3,12,24,.65);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 15px;
+            margin: 16px 0;
+        }
+
+        .chat-message {
+            max-width: 85%;
+            padding: 12px 14px;
+            border-radius: 12px;
+            margin: 10px 0;
+            font-size: 13px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .bot-message {
+            background: #172b42;
+            color: #e8f3ff;
+        }
+
+        .user-message {
+            background: rgba(53,224,242,.13);
+            color: var(--cyan);
+            margin-left: auto;
+        }
+
+        .chat-form {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-form input {
+            flex: 1;
+            min-width: 0;
+            background: #09172a;
+            color: white;
+            border: 1px solid var(--border);
+            padding: 14px;
+            border-radius: 10px;
+            outline: none;
+        }
+
+        .chat-form input:focus {
+            border-color: var(--cyan);
+        }
+
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 25px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 50px;
+        }
+
+        @media(max-width:900px) {
+            .patient-grid { grid-template-columns: repeat(2,1fr); }
+            .visual-grid { grid-template-columns: 1fr 1fr; }
+            .visual-card:first-child { grid-column: span 2; }
+        }
+
+        @media(max-width:600px) {
+            .navbar { padding: 0 5%; }
+            .nav-links { gap: 12px; font-size: 12px; }
+            .container { width: 92%; }
+            .hero { align-items: flex-start; flex-direction: column; }
+            .prediction-grid,.visual-grid,.explanation-grid { grid-template-columns: 1fr; }
+            .visual-card:first-child { grid-column: auto; }
+            .patient-grid { grid-template-columns: 1fr 1fr; }
+            .card { padding: 18px; }
+            .prediction-value { font-size: 20px; }
+            .chat-form { flex-direction: column; }
+        }
+
+        @media(max-width:370px) {
+            .patient-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <a href="{{ url_for('dashboard') }}" class="brand">
+        Vision<span>Sakhi</span> AI
+    </a>
+
+    <div class="nav-links">
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('index') }}">New Screening</a>
+        <a href="{{ url_for('patients') }}">Patients</a>
+        <a href="{{ url_for('patient_history', patient_id=result.patient_id) }}">
+    View Patient History
+</a>
+    </div>
+</nav>
+
+<main class="container">
+
+    <section class="hero">
+        <div>
+            <div class="eyebrow">AI-POWERED RETINAL SCREENING</div>
+            <h1>Screening <span class="gradient-text">Results</span></h1>
+            <p>Retinal image analysis and screening insights</p>
+        </div>
+        <div class="status-pill">● Analysis Completed</div>
+    </section>
+
+    <div class="actions">
+        {% if result.screening_id %}
+    <a class="btn btn-primary"
+   href="{{ url_for('download_report', screening_id=result.screening_id) }}">
+    Download PDF Report
+</a>
+        {% endif %}
+
+        <a class="btn btn-secondary" href="{{ url_for('dashboard') }}">
+            ← Dashboard
+        </a>
+
+        <a class="btn btn-secondary" href="{{ url_for('index') }}">
+            + New Screening
+        </a>
+    </div>
+
+    <div class="section-heading">
+        <h2>Patient Information</h2>
+        <span>Saved screening record</span>
+    </div>
+
+    <section class="card">
+        <div class="patient-grid">
+
+            <div class="patient-item">
+                <span>Patient Name</span>
+                <strong>{{ result.patient_name | default("Not available", true) }}</strong>
+            </div>
+
+            <div class="patient-item">
+                <span>Patient ID</span>
+                <strong>{{ result.patient_code | default("Not available", true) }}</strong>
+            </div>
+
+            <div class="patient-item">
+                <span>Age</span>
+                <strong>{{ result.patient_age | default("N/A", true) }}</strong>
+            </div>
+
+            <div class="patient-item">
+                <span>Gender</span>
+                <strong>{{ result.patient_gender | default("N/A", true) }}</strong>
+            </div>
+
+            <div class="patient-item">
+                <span>Screening ID</span>
+                <strong>#{{ result.screening_id | default("N/A", true) }}</strong>
+            </div>
+
+            <div class="patient-item">
+                <span>Screening Date</span>
+                <strong>{{ result.screening_date | default("Not available", true) }}</strong>
+            </div>
+
+            <div class="patient-item">
+                <span>Review Status</span>
+                <strong>{{ result.review_status | default("Pending Review", true) }}</strong>
+            </div>
+
+            <div class="patient-item">
+                <span>System</span>
+                <strong>VisionSakhi AI</strong>
+            </div>
+
+        </div>
+    </section>
+
+    <div class="section-heading">
+        <h2>AI Prediction Overview</h2>
+        <span>Model-generated outputs</span>
+    </div>
+
+    <section class="prediction-grid">
+
+        <div class="card prediction-card">
+            <div class="prediction-icon">◈</div>
+            <div class="prediction-title">Diabetic Retinopathy Grading</div>
+
+            <div class="prediction-value">
+                {{ result.grade | default("Not available", true) }}
+            </div>
+
+            <div class="prediction-score">
+                Model score: {{ "%.2f"|format(result.dr_score|float) }}%
+            </div>
+
+            <div class="score-track">
+                <span style="width: {{ [[result.dr_score|float, 0]|max, 100]|min }}%"></span>
+            </div>
+        </div>
+
+        <div class="card prediction-card purple">
+            <div class="prediction-icon">✧</div>
+            <div class="prediction-title">Edema Classification</div>
+
+            <div class="prediction-value">
+                {{ result.edema_class | default("Not available", true) }}
+            </div>
+
+            <div class="prediction-score">
+                Model score: {{ "%.2f"|format(result.edema_score|float) }}%
+            </div>
+
+            <div class="score-track">
+                <span style="width: {{ [[result.edema_score|float, 0]|max, 100]|min }}%"></span>
+            </div>
+        </div>
+
+    </section>
+
+    <div class="section-heading">
+        <h2>Retinal Image Analysis</h2>
+        <span>Visual model outputs</span>
+    </div>
+
+    <section class="visual-grid">
+
+        <div class="card visual-card">
+            <h3>Original Retinal Image</h3>
+            <p>Uploaded fundus image used for analysis</p>
+            <div class="image-frame">
+                {% if result.original_image %}
+                <img src="{{ url_for('static', filename='uploads/' + result.original_image) }}"
+     alt="Original retinal image">
+                {% else %}
+                <div class="image-placeholder">Original image unavailable</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card visual-card">
+            <h3>Microaneurysm (MA) Map</h3>
+            <p>Predicted candidate regions from the MA segmentation model</p>
+            <div class="image-frame">
+                {% if result.ma_overlay %}
+                <img src="{{ url_for('static', filename='uploads/' + result.ma_overlay) }}"
+     alt="MA prediction overlay">
+                {% else %}
+                <div class="image-placeholder">MA overlay unavailable</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card visual-card">
+            <h3>Hemorrhage (HE) Map</h3>
+            <p>Predicted candidate regions from the HE segmentation model</p>
+            <div class="image-frame">
+                {% if result.he_overlay %}
+                <img src="{{ url_for('static', filename='uploads/' + result.he_overlay) }}"
+     alt="HE prediction overlay">
+                {% else %}
+                <div class="image-placeholder">HE overlay unavailable</div>
+                {% endif %}
+            </div>
+        </div>
+       
+<!-- Optic Disc (OD) -->
+<div class="card visual-card">
+    <h3>Optic Disc (OD) Map</h3>
+    <p>Predicted optic disc region from the OD segmentation model</p>
+    <div class="image-frame">
+        {% if result.od_overlay %}
+        <img src="{{ url_for('static', filename='uploads/' + result.od_overlay) }}"
+             alt="OD prediction overlay">
+        {% else %}
+        <div class="image-placeholder">OD overlay unavailable</div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Soft Exudates (SE) -->
+<div class="card visual-card">
+    <h3>Soft Exudates (SE) Map</h3>
+    <p>Predicted candidate regions from the SE segmentation model</p>
+    <div class="image-frame">
+        {% if result.se_overlay %}
+        <img src="{{ url_for('static', filename='uploads/' + result.se_overlay) }}"
+             alt="SE prediction overlay">
+        {% else %}
+        <div class="image-placeholder">SE overlay unavailable</div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Hard Exudates (EX) -->
+<div class="card visual-card">
+    <h3>Hard Exudates (EX) Map</h3>
+    <p>Predicted candidate regions from the EX segmentation model</p>
+    <div class="image-frame">
+        {% if result.ex_overlay %}
+        <img src="{{ url_for('static', filename='uploads/' + result.ex_overlay) }}"
+             alt="EX prediction overlay">
+        {% else %}
+        <div class="image-placeholder">EX overlay unavailable</div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Combined Segmentation -->
+<div class="card visual-card">
+    <h3>Combined Segmentation Map</h3>
+    <p>Combined visualization of MA, HE, OD, SE and EX model predictions</p>
+    <div class="image-frame">
+        {% if result.combined_overlay %}
+        <img src="{{ url_for('static', filename='uploads/' + result.combined_overlay) }}"
+             alt="Combined segmentation overlay">
+        {% else %}
+        <div class="image-placeholder">Combined overlay unavailable</div>
+        {% endif %}
+    </div>
+</div>
+
+
+ 
+
+    </section>
+
+    <div class="section-heading">
+        <h2>Understanding the Analysis</h2>
+        <span>About the model outputs</span>
+    </div>
+
+    <section class="explanation-grid">
+
+        <div class="explanation-item">
+            <h3>01 / DR Grading</h3>
+            <p>The classification model estimates a diabetic retinopathy severity category from the uploaded retinal image.</p>
+        </div>
+
+        <div class="explanation-item">
+            <h3>02 / Edema Classification</h3>
+            <p>The edema model produces a classification output and associated model score for the retinal image.</p>
+        </div>
+
+        <div class="explanation-item">
+            <h3>03 / MA Segmentation</h3>
+            <p>The MA segmentation model highlights candidate regions that may resemble microaneurysm patterns.</p>
+        </div>
+
+        <div class="explanation-item">
+            <h3>04 / HE Segmentation</h3>
+            <p>The HE segmentation model highlights candidate regions that may resemble retinal hemorrhage patterns.</p>
+        </div>
+        <div class="explanation-item">
+    <h3>05 / OD Segmentation</h3>
+    <p>The OD segmentation model identifies the optic disc region in the retinal image.</p>
+</div>
+
+<div class="explanation-item">
+    <h3>06 / SE Segmentation</h3>
+    <p>The SE segmentation model highlights candidate regions that may resemble soft exudate patterns.</p>
+</div>
+
+<div class="explanation-item">
+    <h3>07 / EX Segmentation</h3>
+    <p>The EX segmentation model highlights candidate regions that may resemble hard exudate patterns.</p>
+</div>
+
+
+    </section>
+
+    <div class="disclaimer">
+        <strong>Medical Disclaimer:</strong>
+        VisionSakhi AI is an academic screening prototype. Its predictions and
+        highlighted regions are experimental model outputs, not confirmed
+        lesions or a medical diagnosis. Model scores are not clinically
+        validated probabilities. All results must be reviewed by a qualified
+        eye-care professional before any medical decision.
+    </div>
+
+    <section class="card chat-card">
+        <div class="eyebrow">VISIONSAKHI AI ASSISTANT</div>
+        <h2 style="margin:10px 0;">Ask About Your Report</h2>
+        <p>Ask questions about the screening fields and model outputs shown above.</p>
+
+        <div id="chatMessages">
+            <div class="chat-message bot-message">
+                Hello! I can help explain the screening information displayed in this report. What would you like to understand?
+            </div>
+        </div>
+
+        <form id="chatForm" class="chat-form">
+            <input id="chatInput" type="text"
+                   placeholder="Ask a question about this report..."
+                   autocomplete="off" required>
+            <button class="btn btn-primary" type="submit" id="sendBtn">
+                Send Message
+            </button>
+        </form>
+    </section>
+
+</main>
+
+<footer>
+    VisionSakhi AI · Intelligent Retinal Screening Prototype
+</footer>
+
+<script>
+    const screeningId = {{ result.screening_id | default(none) | tojson }};
+
+    const chatForm = document.getElementById("chatForm");
+    const chatInput = document.getElementById("chatInput");
+    const chatMessages = document.getElementById("chatMessages");
+    const sendBtn = document.getElementById("sendBtn");
+
+    let chatHistory = [];
+
+    function addMessage(message, type) {
+        const div = document.createElement("div");
+
+        div.className = "chat-message " + type;
+        div.textContent = message;
+
+        chatMessages.appendChild(div);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    chatForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const message = chatInput.value.trim();
+
+        if (!message) return;
+
+        if (!screeningId) {
+            addMessage(
+                "This report does not have a valid screening ID. Please open a saved screening report.",
+                "bot-message"
+            );
+            return;
+        }
+
+        addMessage(message, "user-message");
+
+        // Send only previous messages as history.
+        // The backend adds the current message itself.
+        const previousHistory = [...chatHistory];
+
+        chatHistory.push({
+            role: "user",
+            content: message
+        });
+
+        chatInput.value = "";
+        sendBtn.disabled = true;
+        sendBtn.textContent = "Thinking...";
+
+        try {
+            const response = await fetch("/analysis-chatbot", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    message: message,
+                    history: previousHistory.slice(-8),
+                    screening_id: screeningId
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.error || "Unable to get a response."
+                );
+            }
+
+            const reply = data.response || "I could not generate a response.";
+
+            addMessage(reply, "bot-message");
+
+            chatHistory.push({
+                role: "assistant",
+                content: reply
+            });
+
+            chatHistory = chatHistory.slice(-8);
+
+        } catch(error) {
+            // Remove the failed message from conversation history.
+            chatHistory = previousHistory;
+
+            addMessage(
+                error.message || "Sorry, I couldn't connect to the assistant.",
+                "bot-message"
+            );
+
+            console.error("Analysis Chatbot Error:", error);
+
+        } finally {
+            sendBtn.disabled = false;
+            sendBtn.textContent = "Send Message";
+            chatInput.focus();
+        }
+    });
+</script>
+
+</body>
+</html>

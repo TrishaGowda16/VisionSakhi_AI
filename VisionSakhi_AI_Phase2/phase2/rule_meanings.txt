@@ -1,0 +1,21 @@
+# One line for each rule. It is used in the report.
+R1: A patient with grade 1 or more has some diabetic retinopathy.
+R2: A patient with edema grade 1 or more has an edema risk.
+R3: A patient with grade 0 and edema grade 0 has no finding.
+R4: A patient with type 2 diabetes needs a first eye exam at diagnosis.
+R5: A patient with type 1 diabetes for 5 years or more needs a first eye exam.
+R6: A patient with moderate or worse DR needs referral.
+R7: A patient with an edema risk needs referral.
+R8: Severe NPDR and proliferative DR are in the sight-threatening group.
+R9: Edema risk 2 is in the sight-threatening group.
+R10: With no finding, examine again in 1 to 2 years.
+R11: With mild NPDR and no edema risk, examine again in 6 to 12 months.
+R12: With moderate NPDR and no edema risk, examine again in 3 to 6 months.
+R13: With edema risk 1 and at most moderate NPDR, examine again in about 3 months.
+R14: With severe NPDR and edema risk 0 or 1, examine again in less than 3 months.
+R15: With edema risk 2 and no proliferative DR, examine again in about 1 month.
+R16: With proliferative DR, examine again in less than 1 month.
+R17: A result from a clear image can be used.
+R18: A blurred image should be taken again.
+R19: A retinal lesion is a sign of DR.
+R20: The system can show a sign of DR if it has a model for it.

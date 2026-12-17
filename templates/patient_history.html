@@ -1,0 +1,280 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient History | VisionSakhi AI</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 30px 5%;
+            background: #071827;
+            color: #f5f7fa;
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .brand {
+            color: #43d6bd;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        a {
+            color: #43d6bd;
+            text-decoration: none;
+        }
+
+        .panel {
+            background: #10283b;
+            border: 1px solid #24475c;
+            border-radius: 14px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        h2 { margin-top: 0; }
+
+        .patient-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+        }
+
+        .info-card, .comparison-card {
+            background: #091d2c;
+            border: 1px solid #24475c;
+            padding: 18px;
+            border-radius: 10px;
+        }
+
+        .info-card span, .comparison-card span {
+            display: block;
+            color: #a9bdca;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .info-card strong, .comparison-card strong {
+            color: #43d6bd;
+            font-size: 17px;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+        }
+
+        .table-wrap { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #24475c;
+        }
+
+        th { color: #43d6bd; }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 6px;
+            background: #24475c;
+            font-size: 12px;
+        }
+
+        .view-btn {
+            display: inline-block;
+            padding: 8px 12px;
+            background: #20bfa8;
+            color: #06221f;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .notice {
+            color: #a9bdca;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">VisionSakhi AI</div>
+    <nav>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        &nbsp; | &nbsp;
+        <a href="{{ url_for('patients') }}">Patients</a>
+        &nbsp; | &nbsp;
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </nav>
+</header>
+
+<a class="back-link" href="{{ url_for('patients') }}">
+    ← Back to Patients
+</a>
+
+<h1>Patient Screening History</h1>
+<p>View previous screening records and compare recorded AI predictions.</p>
+
+<section class="panel">
+    <h2>Patient Information</h2>
+
+    <div class="patient-grid">
+        <div class="info-card">
+            <span>Patient ID</span>
+            <strong>{{ patient.patient_code }}</strong>
+        </div>
+
+        <div class="info-card">
+            <span>Patient Name</span>
+            <strong>{{ patient.full_name }}</strong>
+        </div>
+
+        <div class="info-card">
+            <span>Age</span>
+            <strong>{{ patient.age or 'N/A' }}</strong>
+        </div>
+
+        <div class="info-card">
+            <span>Gender</span>
+            <strong>{{ patient.gender or 'N/A' }}</strong>
+        </div>
+
+        <div class="info-card">
+            <span>Total Screenings</span>
+            <strong>{{ screenings|length }}</strong>
+        </div>
+    </div>
+</section>
+
+<section class="panel">
+    <h2>Latest vs Previous Screening</h2>
+
+    {% if screenings|length >= 2 %}
+
+    <div class="comparison-grid">
+        <div class="comparison-card">
+            <span>Latest Screening</span>
+            <strong>{{ screenings[0].dr_grade }}</strong>
+            <p>{{ screenings[0].created_at }}</p>
+        </div>
+
+        <div class="comparison-card">
+            <span>Previous Screening</span>
+            <strong>{{ screenings[1].dr_grade }}</strong>
+            <p>{{ screenings[1].created_at }}</p>
+        </div>
+    </div>
+
+    {% elif screenings|length == 1 %}
+
+        <p>Only one screening is available. A comparison will appear after another screening is recorded.</p>
+
+    {% else %}
+
+        <p>No screening records are available for this patient yet.</p>
+
+    {% endif %}
+
+    <p class="notice">
+        Note: This comparison displays AI-generated screening predictions
+        from different dates. It does not establish clinical disease
+        progression or replace review by an eye-care professional.
+    </p>
+</section>
+
+<section class="panel">
+    <h2>Screening Records</h2>
+
+    {% if screenings %}
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Screening ID</th>
+                    <th>Date</th>
+                    <th>DR Grade</th>
+                    <th>Confidence</th>
+                    <th>Edema Prediction</th>
+                    <th>Review Status</th>
+                    <th>Report</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for screening in screenings %}
+                <tr>
+                    <td>#{{ screening.id }}</td>
+                    <td>{{ screening.created_at }}</td>
+                    <td>{{ screening.dr_grade }}</td>
+
+                    <td>
+                        {% if screening.dr_score is not none %}
+                            {{ "%.2f"|format(screening.dr_score) }}%
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if screening.edema_class is not none %}
+                            {{ screening.edema_class }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <span class="status">
+                            {{ screening.review_status or 'Pending Review' }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <a class="view-btn"
+                          href="{{ url_for('screening_detail', screening_id=screening.id) }}"
+                            View Report
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+        <p>No screening history found for this patient.</p>
+    {% endif %}
+</section>
+
+</body>
+</html>

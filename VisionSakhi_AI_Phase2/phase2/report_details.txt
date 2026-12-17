@@ -1,0 +1,13 @@
+# Type after the = sign. Keep each answer on one line.
+Student 1 name = 
+Student 1 USN = 
+Student 2 name = 
+Student 2 USN = 
+Section = 
+Faculty = 
+College = 
+GitHub = 
+Phase 1 link = At the time of writing, the link has not yet been added to the Phase 1 page. The Phase 2 side is ready and tested.
+Comparison conclusion = 
+AI use = With the permission of our faculty (16 December 2026), an AI assistant (Claude) was used to write the Phase 2 code, the domain rules, the tests, the proof scripts and the draft of this report.
+Rule sources = 

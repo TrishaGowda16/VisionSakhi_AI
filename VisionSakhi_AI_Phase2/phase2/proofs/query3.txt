@@ -1,0 +1,62 @@
+QUERY 3: can_show(hard_exudate)
+
+FORWARD CHAINING
+----------------------------------------
+Facts given: only the knowledge base
+Rules that fired:
+  1. R19 {?f/microaneurysm} => sign_of_dr(microaneurysm)
+  2. R19 {?f/haemorrhage} => sign_of_dr(haemorrhage)
+  3. R19 {?f/hard_exudate} => sign_of_dr(hard_exudate)
+  4. R19 {?f/soft_exudate} => sign_of_dr(soft_exudate)
+  5. R20 {?f/microaneurysm, ?m/MA_UNet_best.keras} => can_show(microaneurysm)
+  6. R20 {?f/haemorrhage, ?m/HE_UNet_best.keras} => can_show(haemorrhage)
+  7. R20 {?f/hard_exudate, ?m/EX_UNet_best.keras} => can_show(hard_exudate)
+  8. R20 {?f/soft_exudate, ?m/SE_UNet_v2_best.keras} => can_show(soft_exudate)
+Conclusion: can_show(hard_exudate) was derived: YES.
+
+BACKWARD CHAINING
+----------------------------------------
+Goal: can_show(hard_exudate)
+- can_show(hard_exudate)  by R20  {?f/hard_exudate, ?m/EX_UNet_best.keras}
+   - sign_of_dr(hard_exudate)  by R19  {?f/hard_exudate}
+      - lesion(hard_exudate)  by fact
+   - model_for(hard_exudate, EX_UNet_best.keras)  by fact
+PROVED: YES
+
+RESOLUTION PROOF
+----------------------------------------
+Clauses (CNF):
+  C1  NOT lesion(?f) OR sign_of_dr(?f)   [R19]
+  C2  NOT sign_of_dr(?f) OR NOT model_for(?f, ?m) OR can_show(?f)   [R20]
+  C3  lesion(microaneurysm)   [fact]
+  C4  lesion(haemorrhage)   [fact]
+  C5  lesion(hard_exudate)   [fact]
+  C6  lesion(soft_exudate)   [fact]
+  C7  model_for(microaneurysm, MA_UNet_best.keras)   [fact]
+  C8  model_for(haemorrhage, HE_UNet_best.keras)   [fact]
+  C9  model_for(optic_disc, OD_UNet_best.keras)   [fact]
+  C10  model_for(soft_exudate, SE_UNet_v2_best.keras)   [fact]
+  C11  model_for(hard_exudate, EX_UNet_best.keras)   [fact]
+  C12  NOT can_show(hard_exudate)   [opposite of the query]
+Resolution steps:
+  Step 1
+     NOT can_show(hard_exudate)
+     with  NOT sign_of_dr(?f_1) OR NOT model_for(?f_1, ?m_1) OR can_show(?f_1)   [R20]
+     substitution {?f_1/hard_exudate}
+     gives NOT sign_of_dr(hard_exudate) OR NOT model_for(hard_exudate, ?m_1)
+  Step 2
+     NOT sign_of_dr(hard_exudate) OR NOT model_for(hard_exudate, ?m_1)
+     with  NOT lesion(?f_2) OR sign_of_dr(?f_2)   [R19]
+     substitution {?f_2/hard_exudate}
+     gives NOT lesion(hard_exudate) OR NOT model_for(hard_exudate, ?m_1)
+  Step 3
+     NOT lesion(hard_exudate) OR NOT model_for(hard_exudate, ?m_1)
+     with  lesion(hard_exudate)   [fact]
+     substitution {}
+     gives NOT model_for(hard_exudate, ?m_1)
+  Step 4
+     NOT model_for(hard_exudate, ?m_1)
+     with  model_for(hard_exudate, EX_UNet_best.keras)   [fact]
+     substitution {?m_1/EX_UNet_best.keras}
+     gives EMPTY CLAUSE
+The empty clause was reached, so can_show(hard_exudate) is PROVED.

@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Management | VisionSakhi AI</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 30px 5%;
+            background: #071827;
+            color: #f5f7fa;
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .brand {
+            color: #43d6bd;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        a {
+            color: #43d6bd;
+            text-decoration: none;
+        }
+
+        .panel {
+            background: #10283b;
+            border: 1px solid #24475c;
+            border-radius: 14px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        h2 { margin-top: 0; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 7px;
+            border: 1px solid #345469;
+            background: #091d2c;
+            color: white;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 75px;
+        }
+
+        button {
+            padding: 13px 22px;
+            margin-top: 20px;
+            background: #20bfa8;
+            color: #06221f;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .table-wrap { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #24475c;
+        }
+
+        th { color: #43d6bd; }
+
+        .message {
+            background: #24475c;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+        }
+
+        .back-link { margin-bottom: 20px; display: inline-block; }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">VisionSakhi AI</div>
+    <nav>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        &nbsp; | &nbsp;
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </nav>
+</header>
+
+<a class="back-link" href="{{ url_for('dashboard') }}">
+    ← Back to Dashboard
+</a>
+
+<h1>Patient Management</h1>
+<p>Register and manage patient information.</p>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+        <div class="message">{{ message }}</div>
+    {% endfor %}
+{% endwith %}
+
+<section class="panel">
+    <h2>Register New Patient</h2>
+
+    <form method="POST" action="{{ url_for('patients') }}">
+
+        <div class="form-grid">
+
+            <div>
+                <label>Patient Full Name *</label>
+                <input type="text" name="full_name"
+                       placeholder="Enter patient name" required>
+            </div>
+
+            <div>
+                <label>Age</label>
+                <input type="number" name="age"
+                       min="1" max="120" placeholder="Enter age">
+            </div>
+
+            <div>
+                <label>Gender</label>
+                <select name="gender">
+                    <option value="">Select gender</option>
+                    <option value="Female">Female</option>
+                    <option value="Male">Male</option>
+                    <option value="Other">Other</option>
+                    <option value="Prefer not to say">Prefer not to say</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Contact Number</label>
+                <input type="tel" name="contact"
+                       placeholder="Enter contact number">
+            </div>
+
+        </div>
+
+        <div style="margin-top:18px;">
+            <label>Additional Notes</label>
+            <textarea name="notes"
+                      placeholder="Optional patient notes"></textarea>
+        </div>
+
+        <button type="submit">Register Patient</button>
+
+    </form>
+</section>
+
+<section class="panel">
+    <h2>Registered Patients</h2>
+
+    {% if patients %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+    <th>Patient ID</th>
+    <th>Full Name</th>
+    <th>Age</th>
+    <th>Gender</th>
+    <th>Contact</th>
+    <th>Registered On</th>
+    <th>Screening History</th>
+</tr>
+            </thead>
+
+            <tbody>
+                {% for patient in patients %}
+                <tr>
+    <td>{{ patient.patient_code }}</td>
+    <td>{{ patient.full_name }}</td>
+    <td>{{ patient.age or 'N/A' }}</td>
+    <td>{{ patient.gender or 'N/A' }}</td>
+    <td>{{ patient.contact or 'N/A' }}</td>
+    <td>{{ patient.created_at }}</td>
+
+    <td>
+        <a href="{{ url_for('patient_history', patient_id=patient.id) }}"
+           style="background:#20bfa8;
+                  color:#06221f;
+                  padding:9px 13px;
+                  border-radius:6px;
+                  font-weight:bold;
+                  display:inline-block;">
+            View History
+        </a>
+    </td>
+</tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p>No patients registered yet. Register your first patient above.</p>
+    {% endif %}
+</section>
+
+</body>
+</html>

@@ -1,0 +1,73 @@
+
+<div id="visionsakhi-chatbot">
+
+    <!-- Floating Chat Button -->
+    <button id="chatbot-toggle" aria-label="Open VisionSakhi Assistant">
+        <span class="chat-icon">💬</span>
+    </button>
+
+    <!-- Chat Window -->
+    <div id="chatbot-window" class="chatbot-hidden">
+
+        <div class="chatbot-header">
+            <div class="chatbot-profile">
+                <div class="bot-avatar">👁️</div>
+                <div>
+                    <h3>VisionSakhi Assistant</h3>
+                    <span class="bot-status">● Online</span>
+                </div>
+            </div>
+
+            <div class="chatbot-header-actions">
+                <button id="chatbot-clear" title="Clear chat">↻</button>
+                <button id="chatbot-close" title="Close chat">×</button>
+            </div>
+        </div>
+
+        <!-- Messages -->
+        <div id="chatbot-messages" aria-live="polite">
+
+            <div class="bot-message">
+                <div class="message-avatar">👁️</div>
+                <div class="message-content">
+                    Hello! 👋 Welcome to VisionSakhi AI.
+
+                    I'm your virtual eye-health assistant. I can help
+                    you understand diabetic retinopathy, screening
+                    results and eye-health awareness.
+
+                    How can I help you today?
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Suggested Questions -->
+        <div class="chatbot-suggestions">
+            <button class="suggestion-btn">What is DR?</button>
+            <button class="suggestion-btn">Five DR stages</button>
+            <button class="suggestion-btn">What is MA?</button>
+        </div>
+
+        <!-- Input Area -->
+        <div class="chatbot-input-area">
+            <input
+                type="text"
+                id="chatbot-input"
+                placeholder="Ask me anything..."
+                autocomplete="off"
+                maxlength="2000"
+            >
+
+            <button id="chatbot-send">
+                ➤
+            </button>
+        </div>
+
+        <div class="chatbot-footer">
+            AI-generated information only. Not a medical diagnosis.
+        </div>
+
+    </div>
+
+</div>

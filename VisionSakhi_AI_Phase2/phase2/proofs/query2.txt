@@ -1,0 +1,43 @@
+QUERY 2: needs_referral(patient)
+
+FORWARD CHAINING
+----------------------------------------
+Facts given: grade(patient, 1), edema(patient, 0)
+Rules that fired:
+  1. R1 {?p/patient, ?g/1} => has_dr(patient)
+  2. R11 {?p/patient} => recheck(patient, 6 to 12 months)
+  3. R19 {?f/microaneurysm} => sign_of_dr(microaneurysm)
+  4. R19 {?f/haemorrhage} => sign_of_dr(haemorrhage)
+  5. R19 {?f/hard_exudate} => sign_of_dr(hard_exudate)
+  6. R19 {?f/soft_exudate} => sign_of_dr(soft_exudate)
+  7. R20 {?f/microaneurysm, ?m/MA_UNet_best.keras} => can_show(microaneurysm)
+  8. R20 {?f/haemorrhage, ?m/HE_UNet_best.keras} => can_show(haemorrhage)
+  9. R20 {?f/hard_exudate, ?m/EX_UNet_best.keras} => can_show(hard_exudate)
+  10. R20 {?f/soft_exudate, ?m/SE_UNet_v2_best.keras} => can_show(soft_exudate)
+Conclusion: needs_referral(patient) was not derived: NO.
+
+BACKWARD CHAINING
+----------------------------------------
+Goal: needs_referral(patient)
+- R6: needs_referral(patient)
+   - has_dr(patient)  ok
+   - grade(patient, 1)  ok
+   - ge(1, 2)  FAILED
+- R7: needs_referral(patient)
+   - edema_risk(patient)  FAILED
+NOT PROVED: NO
+
+RESOLUTION PROOF
+----------------------------------------
+Clauses (CNF):
+  C1  NOT grade(?p, ?g) OR NOT ge(?g, 1) OR has_dr(?p)   [R1]
+  C2  NOT edema(?p, ?e) OR NOT ge(?e, 1) OR edema_risk(?p)   [R2]
+  C3  NOT has_dr(?p) OR NOT grade(?p, ?g) OR NOT ge(?g, 2) OR needs_referral(?p)   [R6]
+  C4  NOT edema_risk(?p) OR needs_referral(?p)   [R7]
+  C5  grade(patient, 1)   [fact]
+  C6  edema(patient, 0)   [fact]
+  C7  NOT needs_referral(patient)   [opposite of the query]
+Attempted resolution, every branch ends here:
+  NOT ge(1, 2)   -> ge(1, 2) is not true
+  NOT ge(0, 1)   -> ge(0, 1) is not true
+No branch reached the empty clause, so needs_referral(patient) is NOT ENTAILED by the knowledge base. This does not mean that it is false.

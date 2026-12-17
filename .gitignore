@@ -1,0 +1,59 @@
+
+# Python environments
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Secrets
+.env
+.env.*
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Datasets and generated files
+dataset/
+preprocessed_segmentation/
+evaluation_results/
+
+# Trained models
+models/
+*.keras
+*.h5
+*.hdf5
+*.weights
+
+# Uploaded images
+static/uploads/*
+!static/uploads/.gitkeep
+
+# VS Code and IDE
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
+# Exclude virtual environments in all project folders
+**/venv/
+**/.venv/
+**/__pycache__/
+
+# Exclude generated Python cache
+**/*.pyc
+
+# Exclude nested secrets
+**/.env
+**/.env.*
+
+# Exclude nested databases
+**/*.db
+**/*.sqlite
+**/*.sqlite3

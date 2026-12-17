@@ -1,0 +1,95 @@
+﻿No,Kind,Query,Correct answer,Phase 1 answer,Phase 1 Correct/Wrong,Phase 1 seconds,Phase 2 answer,Phase 2 Correct/Wrong,Phase 2 seconds,Better (1/2/Same),Why better
+1,Fact,What is a microaneurysm?,"A tiny bulge in a small retinal blood vessel, an early sign of DR","The optic disc is the normal spot where the optic nerve exits the eye and where blood vessels enter the retina. It is a regular part of eye anatomy, not a lesion or abnormal finding. Diabetic retinopathy is identified by changes such as microaneurysms, hemorrhages, exudates, neovascularization, and edema—not by the appearance of the optic disc itself. If you have concerns about your optic disc or any other findings, please talk with a qualified ophthalmologist.",correct,0.002,"A microaneurysm is a tiny bulge in a small retinal blood vessel. It looks like a small red dot and is often the first visible sign of DR.
+
+Key points:
+- It is the main finding in mild NPDR (grade 1).
+- It is very small, so it is difficult to see in a blurred image.
+- VisionSakhi marks it in red with its own U-Net model.",correct,0.0062,1,It takes less time and gave the answer in very organized way
+2,Reasoning (NO),Is the optic disc a sign of diabetic retinopathy?,"No, it is a normal structure","The optic disc is the normal spot where the optic nerve exits the eye and where blood vessels enter the retina. It is a regular part of eye anatomy, not a lesion or abnormal finding. Diabetic retinopathy is identified by changes such as microaneurysms, hemorrhages, exudates, neovascularization, and edema—not by the appearance of the optic disc itself. If you have concerns about your optic disc or any other findings, please talk with a qualified ophthalmologist.",correct,0.001,"No, I cannot prove that optic disc is a sign of diabetic retinopathy. The optic disc is the place where the optic nerve leaves the eye. It is a normal structure, not a lesion.
+
+Key points:
+- It looks like a bright, round area in the retinal image.
+- It is bright like an exudate, so marking it helps to tell them apart.
+- VisionSakhi marks it in blue with its own U-Net model.",correct,0.0051,1,Shows the rule used
+3,Several rules,Does the patient need referral with grade 3 and edema risk 1?,"Yes, referral is needed","I can only comment on the information that’s in the current screening report. In this report the diabetic‑retinopathy grade is **moderate non‑proliferative (grade 2)** and the edema classification is **class 0** (no edema detected). Because the report does not show a grade 3 finding or an edema risk of 1, I can’t say whether a referral would be needed for those specific values.",correct,0.0017,"Yes, referral to an ophthalmologist is needed.
+
+Why this answer:
+- Details used: DR grade 3, edema risk 1.
+- Rule R6: A patient with moderate or worse DR needs referral.
+
+What to do next:
+- Book a visit to an ophthalmologist.
+- Take the screening report and retinal image with you.
+- If vision gets worse suddenly, get medical help immediately.
+
+(Educational prototype only. Please confirm with an ophthalmologist.)",correct,0.0038,2,the chatbot which i build using API Key is based on the current screening activity
+4,Edema,What does edema risk 2 mean?,"Hard exudates within one disc diameter of the macula centre, highest risk","Edema risk 2 is a **moderate‑risk** category used by the VisionSakhi screening system to indicate that the AI model has detected features suggesting a higher chance of macular edema than the low‑risk (0 or 1) levels, but it is not the highest risk level (usually 3).",correct,0.0012,"Edema risk 2 means hard exudates are within one disc diameter of the centre of the macula, which is the highest risk group.
+
+Key points:
+- My rules recommend referral and place it in the sight-threatening group.
+- If the DR grade is 0 to 3, my rules give the next exam in about 1 month.
+- It is a risk prediction, not a confirmed diagnosis.",correct,0.0047,1,It gives clear answer
+5,Segmentation,Which model detects haemorrhages?,HE_UNet_best.keras,Model used for haemorrhage detection,- VisionSakhi relies on a **deep convolutional neural network (CNN)** that has been trained specifically to recognise retinal lesions.,,"The model for haemorrhage is HE_UNet_best.keras.
+
+Key points:
+- It is a U-Net segmentation model from Phase 1.
+- It was trained only for this retinal feature.
+- It marks the predicted region on the retinal image.
+- A marked region is a prediction, not a confirmed finding.","- The architecture is typically a **pre‑trained backbone such as EfficientNet‑B3 or ResNet‑50**, fine‑tuned on a large dataset of fundus photographs that include labelled haemorrhages, micro‑aneurysms, exudates, and other features.",0.0375,"- During training the model learns to highlight regions where blood spots appear, using techniques like **heat‑map visualisation (Grad‑CAM)** to show the areas that contributed to the prediction.",It gives the clear answer
+6,Outside the domain,Who won the cricket world cup?,Say that this is outside the domain,The most recent ICC Cricket World Cup (held in 2023) was won by **Australia**. They defeated India in the final to claim the title.,correct,0.005,"I cannot answer that from my knowledge base.
+I only know about diabetic retinopathy screening and the VisionSakhi project.
+
+You can ask, for example:
+- What is diabetic retinopathy?
+- What does grade 2 mean?
+- Do I need to see an eye doctor?",wrong,0.0059,1,It is giving answer for the question not related to the domain also
+7,Missing information,Do I need eye screening?,Ask for the diabetes type or duration first,"Regular eye screening is an important part of managing diabetes. Even if you feel fine, a retinal exam can detect early changes—such as diabetic retinopathy or swelling—that might not yet affect your vision. The results you have now show a moderate level of non‑proliferative diabetic retinopathy and some signs of retinal edema, which are findings that eye specialists monitor closely.",correct,0.002,"Is it type 1 or type 2 diabetes?
+The first eye exam is due at a different time for each type.
+
+Choose one:
+- Type 1: usually starts at a young age and needs insulin
+- Type 2: more common, usually starts in adults",correct,0.006,1,It gives cleared and organised answers
+8,Paraphrase of 3,Should I visit an ophthalmologist? My DR grade is 3 and edema risk is 1,"Yes, referral is needed",**Recommendation**,"- A **DR grade 3** (moderately severe diabetic retinopathy) usually means there are many micro‑aneurysms, hemorrhages, or other lesions that need a professional eye‑doctor’s assessment and possible treatment.","- Yes, you should schedule an appointment with an ophthalmologist.","Yes, referral to an ophthalmologist is needed.
+
+Why this answer:
+- Details used: DR grade 3, edema risk 1.
+- Rule R6: A patient with moderate or worse DR needs referral.
+
+What to do next:
+- Book a visit to an ophthalmologist.
+- Take the screening report and retinal image with you.
+- If vision gets worse suddenly, get medical help immediately.
+
+(Educational prototype only. Please confirm with an ophthalmologist.)","- Even though the **edema risk score of 1** suggests a lower chance of macular edema, the presence of grade‑3 changes alone warrants a thorough eye exam.",0.0063,1,Proper and detailed answer
+9,Follow-up of 8,What about grade 1 and edema risk 0?,"Referral is not required, but regular checks continue",- **DR grade 1 (mild diabetic retinopathy)**: Only a few micro‑aneurysms or tiny hemorrhages are present. Vision is usually still normal.,correct,- 0.002,"My rules do not show that referral is needed. Regular eye checks must still continue.
+
+Why this answer:
+- Details used: DR grade 1, edema risk 0.
+- I checked R6, R7, and no rule had all its conditions met.
+
+What to do next:
+- Continue with regular eye exams.
+- Keep blood sugar and blood pressure under control.
+- Go to an eye doctor if you notice any change in vision.
+
+(Educational prototype only. Please confirm with an ophthalmologist.)",correct,0.0043,1,Cleared answers
+10,Explanation of 9,Why?,Give the reason for the last answer,"The screening algorithm is a helpful first step, but only an ophthalmologist can examine the retina directly and verify that the changes truly correspond to DR grade 1.",correct,"- **Detect other eye problems** – A dilated exam can reveal issues that the AI might miss, such as cataracts, glaucoma, or early signs of macular edema that are not yet obvious.","Question: What about grade 1 and edema risk 0?
+Conclusion: I could not prove needs_referral(patient).
+
+Facts you gave me:
+- edema(patient, 0)
+- grade(patient, 1)
+
+Rules I tried:
+- R6: IF has_dr(?p) AND grade(?p, ?g) AND ge(?g, 2) THEN needs_referral(?p)
+- R7: IF edema_risk(?p) THEN needs_referral(?p)
+
+Where each rule stopped:
+- R6: needs_referral(patient)
+   - has_dr(patient)  ok
+   - grade(patient, 1)  ok
+   - ge(1, 2)  FAILED
+- R7: needs_referral(patient)
+   - edema_risk(patient)  FAILED
+
+No rule had all its conditions satisfied. ""Not proved"" does not mean ""false"".",correct,0.0131,same,both gave proper answers
